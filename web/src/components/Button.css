@@ -7,13 +7,17 @@ a.button {
     font-size: 1rem;
     padding: var(--padding-button);
     border-radius: calc(var(--border-radius) - var(--padding-section));
+    box-shadow: var(--shadow-element);
+
     transition:
+            box-shadow .1s ease,
             translate .1s ease,
             background-color .1s ease;
 }
 .button:not(.no-styling):hover:not(:disabled) {
     translate: 0 -3px;
     cursor: pointer;
+    box-shadow: var(--shadow-element-highlight);
 }
 .button:not(.no-styling):disabled {
     cursor: not-allowed;
@@ -25,10 +29,10 @@ a.button {
 }
 .button.secondary:hover:not(:disabled) {
     background: var(--secondary-highlight);
+    box-shadow: var(--shadow-secondary-highlight);
 }
 .button.secondary:disabled {
     background: var(--secondary-muted);
-
 }
 
 .button.primary {
@@ -37,6 +41,7 @@ a.button {
 }
 .button.primary:hover:not(:disabled) {
     background: var(--primary-highlight);
+    box-shadow: var(--shadow-primary-highlight);
 }
 .button.primary:disabled {
     background: var(--primary-muted);
@@ -48,6 +53,7 @@ a.button {
 }
 .button.accent:hover:not(:disabled) {
     background: var(--accent-highlight);
+    box-shadow: var(--shadow-accent-highlight);
 }
 .button.accent:disabled {
     background: var(--accent-muted);

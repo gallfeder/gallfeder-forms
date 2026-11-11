@@ -12,6 +12,7 @@ div.question.editable {
     input.usable:focus-visible {
         outline: solid var(--accent) var(--border-width);
         background-color: var(--element-color-highlight);
+        box-shadow: var(--shadow-element);
     }
 
     input.usable:disabled {

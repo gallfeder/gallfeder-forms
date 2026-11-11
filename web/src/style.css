@@ -3,8 +3,8 @@
 :root {
     font-size: 1rem;
 
-    --bg-color: hsl(180, 65%, 94%);
-    --bg-color-section: hsl(180, 50%, 97%);
+    --bg-color: hsl(180, 55%, 96%);
+    --bg-color-section: hsl(180, 15%, 99%);
     --bg-section-border: solid hsl(180, 5%, 95%) var(--border-width);
 
     --element-color-muted: hsl(180, 15%, 96%);
@@ -64,6 +64,25 @@
     --chart-color-5: #8ecae6;
     --chart-color-6: #e55934;
     --chart-color-7: #f4afab;
+
+    --shadow-color: rgba(0,0,0,.2);
+
+    --shadow-section: 4px 6px 6px 0 var(--shadow-color);
+    --shadow-element: 2px 4px 4px 0 var(--shadow-color);
+    --shadow-element-muted: 1px 2px 2px 0 var(--shadow-color);
+    --shadow-element-highlight: 2px 8px 10px 0 var(--shadow-color);
+
+    --shadow-primary: 2px 4px 4px 0 var(--primary);
+    --shadow-primary-muted: 1px 2px 2px 0 var(--primary);
+    --shadow-primary-highlight: 2px 8px 10px 0 var(--primary);
+
+    --shadow-secondary: 2px 4px 4px 0 var(--secondary);
+    --shadow-secondary-muted: 1px 2px 2px 0 var(--secondary);
+    --shadow-secondary-highlight: 2px 8px 10px 0 var(--secondary);
+
+    --shadow-accent: 2px 4px 4px 0 var(--accent);
+    --shadow-accent-muted: 1px 2px 2px 0 var(--accent);
+    --shadow-accent-highlight: 2px 8px 10px 0 var(--accent);
 }
 @media (prefers-color-scheme: dark) {
     :root {
@@ -102,8 +121,11 @@ textarea {
     background-color: var(--element-color);
     border-radius: calc(var(--border-radius) - var(--padding-section));
     padding: var(--padding-element);
+    box-shadow: var(--shadow-element-muted);
+
     transition:
-            background-color .1s ease
+            background-color .1s ease,
+            box-shadow .1s ease;
 }
 
 input.usable.has-issue {
@@ -132,4 +154,9 @@ input:disabled {
 .description p.line {
     font-size: 1.125rem;
     margin: .5rem 0;
+}
+
+
+.section {
+    box-shadow: var(--shadow-section);
 }

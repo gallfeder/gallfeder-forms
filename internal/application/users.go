@@ -48,7 +48,7 @@ func GetUserIDFromToken(token string) (uuid.UUID, error) {
 
 	id, err := db.GetUserIDFromToken(token)
 	if err != nil {
-		if errors.Is(err, db_general.ErrDBParameterIssue) {
+		if errors.Is(err, db_general.ErrDBParameterIssue) || errors.Is(err, db_general.ErrDBValueNotFound) {
 			return uuid.Nil(), ErrInvalidParameters
 		}
 		log.Errorf("Encountered unexpected issue while getting user id from token: %s\n", err)

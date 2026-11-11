@@ -4,7 +4,10 @@ a.form-overview {
     border: var(--element-border);
     border-radius: calc(var(--border-radius) - var(--padding-section));
     background-color: var(--element-color);
+    box-shadow: var(--shadow-element);
+
     transition:
+            box-shadow .1s ease,
             background-color ease .1s,
             transform ease .1s;
 
@@ -40,4 +43,5 @@ a.form-overview:hover {
     background-color: var(--element-color-highlight);
     transform: scale(105%);
     translate: 0;
+    box-shadow: var(--shadow-element-highlight);
 }
