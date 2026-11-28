@@ -6,7 +6,7 @@ export const loadFormAction = (state: FormState, {form}: FormStateLoadActionPayl
         id: form.id,
         title: form.title,
         description: form.description,
-        questions: new Map<UUID, Question>(form.questions.map(q => [q.id, q]))
+        questions: new Map<UUID, Question>(form.questions ? form.questions.map(q => [q.id, q]) : undefined)
     };
 
     const forms = new Map<UUID, FormStateFormEntry>(state.forms);

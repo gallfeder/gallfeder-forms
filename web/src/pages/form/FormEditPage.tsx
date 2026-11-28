@@ -184,7 +184,7 @@ export const FormEditPage = () => {
                     />
                 </div>
                 <div className="questions section">
-                    {editedForm.questions ?
+                    {editedForm.questions.length != 0 ?
                         editedForm.questions.map((q, i) => <FormQuestion
                             question={{...q}}
                             editableSettings={{
