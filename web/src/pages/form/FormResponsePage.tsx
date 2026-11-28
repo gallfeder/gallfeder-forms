@@ -1,12 +1,12 @@
 import {useParams} from "react-router-dom";
-import {useEffect, useState} from "react";
-import {type Form, NIL_UUID, type Question, type QuestionAnswer} from "../../shared/types.ts";
+import {useState} from "react";
+import {NIL_UUID, type Question, type QuestionAnswer} from "../../shared/types.ts";
 import {FormQuestion} from "../../components/questions/FormQuestion.tsx";
-import type {FormGetResponse} from "../../shared/http_responses.ts";
 import {QuestionTypes} from "../../shared/enums.ts";
 import {API_BASE_URL} from "../../shared/general.ts";
 import "./form_pages.css";
 import {Button} from "../../components/Button.tsx";
+import {useForm} from "../../state/form/hooks.ts";
 
 // @ts-expect-error enum
 enum ResponseStatus {
@@ -17,12 +17,7 @@ enum ResponseStatus {
 export const FormResponsePage = () => {
     const {formID} = useParams();
 
-    const [form, setForm] = useState<Form>({
-        id: NIL_UUID,
-        title: "Loading...",
-        description: "This is loading...",
-        questions: []
-    });
+    const form = useForm(formID);
 
     const [answers, setAnswers] = useState<QuestionAnswer[]>([]);
     const [status, setStatus] = useState<ResponseStatus>(ResponseStatus.Respondable);
@@ -39,53 +34,9 @@ export const FormResponsePage = () => {
         });
     }
 
-    useEffect(() => {
-        fetch(`${API_BASE_URL}/api/forms/${formID}`)
-            .then(r => {
-                if (r.ok) {
-                    return r.json();
-                }
-                if (r.status == 404) {
-                    console.log("The provided form does not exist!");
-                    return {
-                        code: 404,
-                        data: {
-                            id: NIL_UUID,
-                            title: "This form does not exist!",
-                            description: "The form you are trying to view does not exist.",
-                            questions: []
-                        }
-                    }
-                }
-                if (r.status == 400) {
-                    console.log("The provided form id is invalid!");
-                    return {
-                        code: 400,
-                        data: {
-                            id: NIL_UUID,
-                            title: "This form does not exist!",
-                            description: "The form id is invalid.",
-                            questions: []
-                        }
-                    };
-                }
-
-                return {
-                    code: r.status,
-                    data: {
-                        id: NIL_UUID,
-                        title: "There was an issue getting the form!",
-                        description: `As such, the form cannot be responded to. Code: ${r.status}`,
-                        questions: []
-                    }
-                }
-            })
-            .then((resp: FormGetResponse) => {
-                setForm(resp.data);
-            });
-    }, [formID]);
-
     const submit = () => {
+        if (!formID) return;
+
         fetch(`${API_BASE_URL}/api/forms/${formID}/responses`, {
             method: "POST",
             body: JSON.stringify({
@@ -110,6 +61,17 @@ export const FormResponsePage = () => {
                 writtenText: ""
             }
         }
+    }
+
+    if (!form) {
+        return (
+            <div className="page form response invalid">
+                <div className="section">
+                    <h1>Could not find the form you were looking for!</h1>
+                    <p>We unfortunatly could not find the form. Did you mistype the link?</p>
+                </div>
+            </div>
+        )
     }
 
     if (status == ResponseStatus.Responded) {

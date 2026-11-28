@@ -29,7 +29,7 @@ export const useForm = (formID: UUID | undefined): Form | undefined => {
                     payload: { form: resp.data }
                 });
             });
-    }, [dispatch, formID]);
+    }, [dispatch, formID, state.forms]);
 
     return formID ? convertToForm(state.forms.get(formID)) : undefined;
 }
