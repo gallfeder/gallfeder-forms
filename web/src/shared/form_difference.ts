@@ -8,7 +8,7 @@ import {
 export const getDifferencesBetweenForms = (old: Form, current: Form): FormEditChanges | undefined => {
     const questionEdits: QuestionEditChanges[] = [];
 
-    for (const oldQuestion of old.questions ? old.questions : []) {
+    for (const oldQuestion of old.questions ?? []) {
         let newVersion: Question | undefined = undefined;
         for (const newQuestion of current.questions ? current.questions : []) {
             if (newQuestion.id == oldQuestion.id) {
@@ -30,7 +30,7 @@ export const getDifferencesBetweenForms = (old: Form, current: Form): FormEditCh
         }
     }
 
-    for (const currentQuestion of current.questions ? current.questions : []) {
+    for (const currentQuestion of current.questions ?? []) {
         let foundVersion: Question | undefined = undefined;
         for (const legacyQuestion of old.questions ? old.questions : []) {
             if (legacyQuestion.id == currentQuestion.id) {

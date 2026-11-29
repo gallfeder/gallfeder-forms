@@ -30,6 +30,6 @@ export default function (state: GlobalState, {form}: GlobalStateEditFormActionPa
     return {
         ...state,
         forms: forms,
-        editableFormsOverview: editedFormOverview ? formOverviews : undefined,
+        editableFormsOverview: state.editableFormsOverview ? formOverviews : undefined,
     };
 }

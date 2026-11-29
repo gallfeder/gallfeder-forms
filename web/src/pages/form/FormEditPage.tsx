@@ -1,6 +1,6 @@
 import {useNavigate, useParams} from "react-router-dom";
 import {useEffect, useRef, useState} from "react";
-import {type Form, NIL_UUID, type Question, type UUID} from "../../shared/types.ts";
+import {type Form, type HTTPResponse, NIL_UUID, type Question, type UUID} from "../../shared/types.ts";
 import {FormQuestion} from "../../components/questions/FormQuestion.tsx";
 import {getDifferencesBetweenForms} from "../../shared/form_difference.ts";
 import {FittingTextArea} from "../../components/FittingTextArea.tsx";
@@ -26,9 +26,7 @@ export const FormEditPage = () => {
     const originalForm = useForm(formID);
     const dispatch = useGlobalDispatch();
 
-    const [editedForm, setEditedForm] = useState<Form | undefined>(originalForm ? {
-        ...originalForm
-    } : undefined);
+    const [editedForm, setEditedForm] = useState<Form | undefined>(originalForm ? structuredClone(originalForm) : undefined);
     const [currentlyFocussed, setFocussed] = useState<UUID>("");
     const [createdQuestions, setCreatedQuestions] = useState<number>(0);
     const [isTryingToSave, setTryingToSave] = useState<boolean>(false);
@@ -41,7 +39,7 @@ export const FormEditPage = () => {
         if (!originalForm || editedForm) return;
 
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setEditedForm({ ...originalForm });
+        setEditedForm(structuredClone(originalForm));
 
         if (titleEdit.current) {
             titleEdit.current.value = originalForm.title;
@@ -126,7 +124,7 @@ export const FormEditPage = () => {
             return;
         }
         setTryingToSave(true);
-        const differences = getDifferencesBetweenForms(editedForm, originalForm);
+        const differences = getDifferencesBetweenForms(originalForm, editedForm);
         if (differences == undefined) {
             setTryingToSave(false);
             return;
@@ -136,22 +134,38 @@ export const FormEditPage = () => {
             method: "PATCH",
             credentials: "include",
             body: JSON.stringify(differences)
-        }).then(r => {
-            setTryingToSave(false);
-            if (r.status == 200) {
-                dispatch({type: "EDIT_FORM", payload: { form: {...editedForm} } });
+        })
+            .then(r => {
+                if (r.status != 200) {
+                    console.error("Failed to save: " + r.status);
+                    setEditedForm({ ...originalForm });
+                    return undefined;
+                }
+                return r.json();
+            })
+            .then((resp: HTTPResponse<Question[]> | undefined) => {
+                setTryingToSave(false);
+                if (!resp) {
+                    return;
+                }
+                const form = {
+                    ...editedForm,
+                    questions: [
+                        ...editedForm.questions.filter(q => !q.id.startsWith("created-")),
+                        ...resp.data
+                    ]
+                }
+                dispatch({type: "EDIT_FORM", payload: { form: form } });
+
+                setEditedForm(form);
                 console.log("Saved successfully!");
+            })
+            .catch(reason => {
+                console.error("Failed to save: " + reason);
+                setTryingToSave(false);
+                setEditedForm({ ...originalForm });
                 return;
-            }
-            console.error("Failed to save: " + r.status);
-            setEditedForm({ ...originalForm });
-            return;
-        }).catch(reason => {
-            console.error("Failed to save: " + reason);
-            setTryingToSave(false);
-            setEditedForm({ ...originalForm });
-            return;
-        });
+            });
     }
 
     if (!editedForm) {
