@@ -1,14 +1,16 @@
 import type {FormQuestionProperties} from "../../shared/properties.ts";
-import {type Question} from "../../shared/types.ts";
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useRef} from "react";
+import {useFormDispatch, useFormState} from "../../state/form/context.ts";
 
-export const TextInputQuestion = ({question, respondableSettings, editableSettings}: FormQuestionProperties) => {
-    const [q, setQuestion] = useState<Question>(structuredClone(question));
+export const TextInputQuestion = ({questionID}: FormQuestionProperties) => {
+    const form = useFormState();
+    const dispatch = useFormDispatch();
+    const question = form?.questions.get(questionID);
+
     const inputElem = useRef<HTMLInputElement>(null)
     const qInputElem = useRef<HTMLInputElement>(null);
 
-    const isRespondable = respondableSettings != undefined;
-    const isFocussed = editableSettings?.currentlyFocussed == q.id;
+    const isFocussed = form?.currentlyFocussedQuestion == questionID;
 
     useEffect(() => {
         if (isFocussed) {
@@ -16,47 +18,61 @@ export const TextInputQuestion = ({question, respondableSettings, editableSettin
         }
     }, [isFocussed]);
 
-    const callUpdate = () => {
-        if (respondableSettings == undefined || inputElem.current == null) {
-            console.warn("Tried to change the answer of an irrespondable choice question.");
-            return;
+    const updateAnswer = (text: string) => {
+        if (!form || !form.respondable || !dispatch || !question) {
+            return
         }
-        const answer = structuredClone(respondableSettings.currentAnswer);
-        answer.meta.writtenText = inputElem.current.value;
-        respondableSettings.answerChangeCallback(answer);
+
+        dispatch({type: "EDIT_ANSWER", payload: {
+            questionID: questionID,
+            type: question?.type,
+            meta: {
+                writtenText: text
+            }
+        }});
     }
 
-    const callEditOnQuestionText = (original: string, changed: string) => {
-        if (original == changed || editableSettings == undefined) {
+    const editQuestionText = (changed: string) => {
+        if (!form || !form.editable || !question || !dispatch) {
             return;
         }
-        setQuestion(prevState => {
-            prevState.meta.question = changed;
-            editableSettings.questionEditedCallback(prevState);
-            return prevState;
-        });
+
+        dispatch({type: "EDIT_QUESTION", payload: {
+            ...question,
+            meta: {
+                ...question.meta,
+                question: changed
+            }
+        }});
     }
 
     const focusElement = () => {
-        if (!isFocussed) {
-            editableSettings?.notifyFocus();
+        if (isFocussed || !(form?.editable) || !dispatch) {
+            return;
         }
+        dispatch({type: "EDIT_FOCUSSED_QUESTION", payload: questionID});
     }
 
-    // TODO: Add call down from EditFormPage to notify a different element has been focussed / call callEditOnQuestionText when loss of focus because other question is edited
+    if (!form || !question) {
+        return (
+            <div className="question text-input">
+                <h2>Failed to load text input!</h2>
+            </div>
+        );
+    }
 
-    if (isRespondable || !isFocussed) {
+    if (form.respondable || !isFocussed) {
         return (
             <div
                 className="question text-input"
                 onClick={focusElement}
             >
-                <h2>{q.meta.question == "" ? "Unset question" : q.meta.question}</h2>
+                <h2>{question.meta.question == "" ? "Unset question" : question.meta.question}</h2>
                 <input type="text"
                        ref={inputElem}
-                       disabled={!isRespondable}
-                       onChange={callUpdate}
-                       placeholder={isRespondable ? "Your answer..." : "User answer"}
+                       disabled={!form.respondable}
+                       onChange={e => updateAnswer(e.target.value)}
+                       placeholder={form.respondable ? "Your answer..." : "User answer"}
                 />
             </div>
         );
@@ -69,9 +85,9 @@ export const TextInputQuestion = ({question, respondableSettings, editableSettin
             <input
                 className="edit-question-text usable"
                 type="text"
-                defaultValue={q.meta.question}
+                defaultValue={question.meta.question}
                 ref={qInputElem}
-                onBlur={e => callEditOnQuestionText(q.meta.question, e.target.value)}
+                onBlur={e => editQuestionText(e.target.value)}
                 placeholder="Question..."
             ></input>
 

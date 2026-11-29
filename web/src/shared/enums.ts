@@ -14,7 +14,6 @@ export enum FormModifySubpages {
 
 // @ts-expect-error enum
 export enum QuestionType {
-    InternalNotice = -1,
     Invalid,
     Choice,
     Input,

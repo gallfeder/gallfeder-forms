@@ -1,12 +1,13 @@
 import {useParams} from "react-router-dom";
-import {useState} from "react";
-import {NIL_UUID, type Question, type QuestionAnswer} from "../../shared/types.ts";
+import {useEffect, useReducer, useState} from "react";
+import {type Form, type Question, type QuestionAnswer, type UUID} from "../../shared/types.ts";
 import {FormQuestion} from "../../components/questions/FormQuestion.tsx";
-import {QuestionType} from "../../shared/enums.ts";
 import {API_BASE_URL} from "../../shared/general.ts";
 import "./form_pages.css";
 import {Button} from "../../components/Button.tsx";
 import useForm from "../../state/global/hooks/useForm.ts";
+import {FormContext, FormDispatchContext} from "../../state/form/context.ts";
+import formReducer from "../../state/form/formReducer.ts";
 
 // @ts-expect-error enum
 enum ResponseStatus {
@@ -18,49 +19,46 @@ export const FormResponsePage = () => {
     const {formID} = useParams();
 
     const form = useForm(formID);
+    const [formState, dispatch] = useReducer(formReducer, form ? {
+        ...structuredClone<Form>(form),
+        questions: new Map<UUID, Question>(form.questions.map(q => [q.id, q])),
 
-    const [answers, setAnswers] = useState<QuestionAnswer[]>([]);
+        createdQuestions: 0,
+        currentlyFocussedQuestion: "",
+
+        respondable: true,
+        editable: false,
+
+        answers: new Map<UUID, QuestionAnswer>(),
+    } : undefined);
+
+    useEffect(() => {
+        if (!form || formState) return;
+
+        dispatch({
+            type: "LOAD_FORM",
+            payload: structuredClone(form)
+        });
+
+        dispatch({
+            type: "EDIT_FORM_USAGE_PARAMETERS",
+            payload: {editable: true, respondable: false},
+        });
+    }, [form, formState]);
+
     const [status, setStatus] = useState<ResponseStatus>(ResponseStatus.Respondable);
 
-    const notifyAnswerChange =  (answer: QuestionAnswer) => {
-        setAnswers((prevState) => {
-            const index = prevState.findIndex(a => a.questionID == answer.questionID);
-            if (index == -1) {
-                prevState.push(answer);
-                return prevState;
-            }
-            prevState[index] = answer;
-            return prevState;
-        });
-    }
-
     const submit = () => {
-        if (!formID) return;
+        if (!formID || !formState?.answers) return;
 
         fetch(`${API_BASE_URL}/api/forms/${formID}/responses`, {
             method: "POST",
             body: JSON.stringify({
-                answers: answers
+                answers: Array.from(formState.answers).map(e => e[1]),
             })
         }).then(() => {
             setStatus(ResponseStatus.Responded);
         });
-    }
-
-
-    const getCurrentAnswer = (q: Question): QuestionAnswer => {
-        const answer = answers.find(a => a.questionID == q.id);
-        if (answer != undefined) {
-            return answer;
-        }
-        return {
-            questionID: q.id,
-            type: q.type,
-            meta: {
-                selectedChoices: [],
-                writtenText: ""
-            }
-        }
     }
 
     if (!form) {
@@ -83,7 +81,7 @@ export const FormResponsePage = () => {
                     <Button
                         styleType="secondary"
                         onClick={() => {
-                            setAnswers([]);
+                            dispatch({type: "CLEAR_ANSWERS", payload: undefined});
                             setStatus(ResponseStatus.Respondable);
                         }}
                     >Submit a new response</Button>
@@ -93,43 +91,33 @@ export const FormResponsePage = () => {
     }
 
     return (
-        <div className="page form response">
-            <div className="form-response-head section">
-                <h1>{form.title}</h1>
-                <div className="description">
-                    {form.description.split("\\n").map(line => <p className="line">{line}</p>)}
+        <FormContext.Provider value={formState}>
+            <FormDispatchContext value={dispatch}>
+                <div className="page form response">
+                    <div className="form-response-head section">
+                        <h1>{form.title}</h1>
+                        <div className="description">
+                            {form.description.split("\\n").map(line => <p className="line">{line}</p>)}
+                        </div>
+                    </div>
+                    <div className="questions section">
+                        {form.questions ?
+                            form.questions.map(q => <FormQuestion
+                                questionID={q.id}
+                                questionType={q.type}
+                                key={q.id}
+                            />)
+                            :
+                            <div className="notice">
+                                <h3>There are no questions. Create one!</h3>
+                            </div>
+                        }
+                    </div>
+                    <div className="control section">
+                        <Button styleType="primary" className="submit" onClick={submit}>Submit</Button>
+                    </div>
                 </div>
-            </div>
-            <div className="questions section">
-                {form.questions ?
-                    form.questions.map(q => <FormQuestion
-                        question={q}
-                        respondableSettings={{
-                            currentAnswer: getCurrentAnswer(q),
-                            answerChangeCallback: notifyAnswerChange
-                        }}
-                        editableSettings={undefined}
-                        key={q.id}
-                    />)
-                    :
-                    <FormQuestion
-                        question={{
-                            id: NIL_UUID,
-                            formID: form.id,
-                            type: QuestionType.InternalNotice,
-                            index: 0,
-                            meta: {
-                                question: "There are no questions yet!"
-                            }
-                        }}
-                        respondableSettings={undefined}
-                        editableSettings={undefined}
-                    />
-                }
-            </div>
-            <div className="control section">
-                <Button styleType="primary" className="submit" onClick={submit}>Submit</Button>
-            </div>
-        </div>
+            </FormDispatchContext>
+        </FormContext.Provider>
     );
 }

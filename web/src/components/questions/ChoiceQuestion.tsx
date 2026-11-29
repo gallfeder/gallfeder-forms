@@ -1,17 +1,21 @@
 import type {FormQuestionProperties} from "../../shared/properties.ts";
-import {type ChoiceQuestionOption, type Question} from "../../shared/types.ts";
-import {useEffect, useRef, useState} from "react";
+import {type ChoiceQuestionOption, type Question, type QuestionAnswer} from "../../shared/types.ts";
+import {useEffect, useRef} from "react";
 import {GoogleMaterialSymbol} from "../GoogleMaterialSymbol.tsx";
 import "./ChoiceQuestion.css";
 import {Button} from "../Button.tsx";
+import {useFormDispatch, useFormState} from "../../state/form/context.ts";
+import {QuestionType} from "../../shared/enums.ts";
 
-export const ChoiceQuestion = ({question, respondableSettings, editableSettings}: FormQuestionProperties) => {
-    const [q, setQuestion] = useState<Question>(structuredClone(question));
+export const ChoiceQuestion = ({questionID}: FormQuestionProperties) => {
+    const form = useFormState();
+    const dispatch = useFormDispatch();
+    const question = form?.questions.get(questionID);
+
     const elem = useRef<HTMLDivElement>(null);
     const qInputElem = useRef<HTMLInputElement>(null);
 
-    const isRespondable = respondableSettings != undefined;
-    const isFocussed = editableSettings?.currentlyFocussed == q.id;
+    const isFocussed = form?.currentlyFocussedQuestion == questionID;
 
     useEffect(() => {
         if (isFocussed) {
@@ -19,92 +23,125 @@ export const ChoiceQuestion = ({question, respondableSettings, editableSettings}
         }
     }, [isFocussed]);
 
-    const opts = q.meta.choiceOptions ?? [];
+    const opts = question?.meta.choiceOptions ?? [];
 
     const addOption = () => {
-        const n = (q.meta.choiceOptions?.length ?? 0) + 1;
-        const optTxt = `Option ${n}`;
-        setQuestion((prev) => {
-            if (prev.meta.choiceOptions == null) {
-                prev.meta.choiceOptions = [];
-            }
-            if (prev.meta.choiceOptions.findIndex(opt => opt.text == optTxt) != -1) {
-                return structuredClone(prev);
-            }
-            prev.meta.choiceOptions.push({text: optTxt});
-            return structuredClone(prev);
-        });
-    }
-
-    const callUpdateWithOption = (opt: ChoiceQuestionOption) => {
-        if (respondableSettings == undefined) {
-            console.warn("Tried to change the answer of an irrespondable choice question.");
+        if (!question || !dispatch || !(form?.editable)) {
             return;
         }
-        const answer = structuredClone(respondableSettings.currentAnswer);
-        answer.meta.selectedChoices = [opt];
-        respondableSettings.answerChangeCallback(answer);
+
+        const n = (question?.meta.choiceOptions?.length ?? 0) + 1;
+        const optTxt = `Option ${n}`;
+        const options = question.meta.choiceOptions ?? [];
+        if (options.findIndex(o => o.text == optTxt) != -1) {
+            return;
+        }
+
+        const q: Question = {
+            ...question,
+            meta: {
+                ...question!.meta,
+                choiceOptions: [...options, {text: optTxt}],
+            }
+        }
+
+        dispatch({type: "EDIT_QUESTION", payload: q});
     }
+
+    const updateAnswer = (opt: ChoiceQuestionOption) => {
+        if (!form || !form.respondable || !dispatch) {
+            return;
+        }
+        const answer: QuestionAnswer = {
+            questionID: questionID,
+            type: QuestionType.Choice,
+            meta: {
+                selectedChoices: [opt]
+            }
+        }
+        dispatch({type: "EDIT_ANSWER", payload: answer})
+    }
+
     const isSelected = (opt: ChoiceQuestionOption) => {
-        if (respondableSettings == undefined || respondableSettings.currentAnswer.meta.selectedChoices == undefined) {
+        if (!form || !form.respondable) {
             return false;
         }
-
-        return respondableSettings.currentAnswer.meta.selectedChoices.filter(e => e.text == opt.text).length != 0;
+        const selChoices = form.answers?.get(questionID)?.meta.selectedChoices ?? [];
+        return selChoices.findIndex(o => o.text == opt.text) != -1;
     }
 
-    const callEditOnLabelText = (previousOpt: ChoiceQuestionOption, changedOpt: ChoiceQuestionOption) => {
-        if (previousOpt.text == changedOpt.text || editableSettings == undefined) {
+    const editLabelText = (previousOpt: ChoiceQuestionOption, changedOpt: ChoiceQuestionOption) => {
+        if (!form || !form.editable || !question || !dispatch || previousOpt.text == changedOpt.text) {
             return;
         }
 
-        const index = opts.findIndex(o => o.text == previousOpt.text);
-        if (index == -1) {
+        const options = Array.from(opts).filter(o => o.text != previousOpt.text);
+
+        if (options.length == opts.length) {
             return;
         }
-        opts[index] = changedOpt;
-        setQuestion(prevState => {
-            prevState.meta.choiceOptions = opts;
-            editableSettings.questionEditedCallback(prevState);
-            return prevState;
-        });
+
+        const q: Question = {
+            ...question,
+            meta: {
+                ...question.meta,
+                choiceOptions: [
+                    ...options,
+                    changedOpt
+                ]
+            }
+        }
+
+        dispatch({type: "EDIT_QUESTION", payload: q});
     }
 
-    const callEditOnQuestionText = (original: string, changed: string) => {
-        if (original == changed || editableSettings == undefined) {
+    const editQuestionText = (changed: string) => {
+        if (!form || !form.editable || !question || !dispatch || question.meta.question == changed) {
             return;
         }
-        setQuestion(prevState => {
-            prevState.meta.question = changed;
-            editableSettings.questionEditedCallback(prevState);
-            return prevState;
-        });
+        const q: Question = {
+            ...question,
+            meta: {
+                ...question.meta,
+                question: changed
+            }
+        }
+
+        dispatch({type: "EDIT_QUESTION", payload: q});
     }
 
     const focusElement = () => {
-        if (!isFocussed) {
-            editableSettings?.notifyFocus();
+        if (isFocussed || !(form?.editable) || !dispatch) {
+            return;
         }
+        dispatch({type: "EDIT_FOCUSSED_QUESTION", payload: questionID});
     }
 
+    if (!question || !form) {
+        return (
+            <div className="question choice">
+                <h2>Failed to load choice question!</h2>
+            </div>
+        )
+    }
 
-    if (isRespondable || !isFocussed) {
+    if (form.respondable || !isFocussed) {
         return (
             <div
                 className="question choice"
                 ref={elem}
                 onClick={focusElement}
             >
-                <h2>{q.meta.question == "" ? "Unset question" : q.meta.question}</h2>
+                <h2>{question.meta.question == "" ? "Unset question" : question.meta.question}</h2>
                 {opts.map((opt: ChoiceQuestionOption) => {
                     return (
                         <label key={opt.text}>
                             <input type="radio"
-                                   value={opt.text}
-                                   name={question.id}
+                                   defaultValue={opt.text}
+                                   name={questionID}
                                    defaultChecked={isSelected(opt)}
-                                   disabled={!isRespondable}
-                                   onChange={() => callUpdateWithOption(opt)}
+                                   disabled={!form.respondable}
+                                   onChange={() => updateAnswer(opt)}
                             />
                             <span>{opt.text}</span>
                         </label>
@@ -122,10 +159,10 @@ export const ChoiceQuestion = ({question, respondableSettings, editableSettings}
             <input
                 className="edit-question-text usable"
                 type="text"
-                defaultValue={q.meta.question}
+                defaultValue={question.meta.question}
                 ref={qInputElem}
                 placeholder="Question..."
-                onBlur={e => callEditOnQuestionText(q.meta.question, e.target.value)}
+                onBlur={e => editQuestionText(e.target.value)}
             ></input>
 
             {opts.map((opt: ChoiceQuestionOption) => {
@@ -133,10 +170,10 @@ export const ChoiceQuestion = ({question, respondableSettings, editableSettings}
                     <label key={opt.text}>
                         <input type="radio"
                                value={opt.text}
-                               name={question.id}
+                               name={questionID}
                                defaultChecked={isSelected(opt)}
                                disabled={true}
-                               onChange={() => callUpdateWithOption(opt)}
+                               onChange={() => updateAnswer(opt)}
                         />
                         <input
                             className="edit-label-text usable"
@@ -144,7 +181,7 @@ export const ChoiceQuestion = ({question, respondableSettings, editableSettings}
                             defaultValue={opt.text}
                             autoFocus={opt.text == `Option ${opts.length}`}
                             placeholder="Choice option"
-                            onBlur={e => callEditOnLabelText(opt, {text: e.target.value})}
+                            onBlur={e => editLabelText(opt, {text: e.target.value})}
                         ></input>
                     </label>
                 );

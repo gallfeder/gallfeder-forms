@@ -1,9 +1,7 @@
 import type {Question, QuestionAnswer, QuestionResponses, UUID} from "./types.ts";
 
 export interface FormQuestionProperties {
-    question: Question;
-    respondableSettings: RespondableQuestionDataset | undefined;
-    editableSettings: EditableQuestionDataset | undefined;
+    questionID: UUID;
 }
 
 export interface FormQuestionResponsesProperties {

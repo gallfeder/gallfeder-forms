@@ -1,11 +1,10 @@
 import {useNavigate, useParams} from "react-router-dom";
 import {useEffect, useReducer, useRef, useState} from "react";
-import {type Form, type HTTPResponse, NIL_UUID, type Question} from "../../shared/types.ts";
+import {type Form, type HTTPResponse, type Question, type UUID} from "../../shared/types.ts";
 import {FormQuestion} from "../../components/questions/FormQuestion.tsx";
 import {getDifferencesBetweenForms} from "../../shared/form_difference.ts";
 import {FittingTextArea} from "../../components/FittingTextArea.tsx";
 import {isLoggedIn} from "../../shared/checks.ts";
-import {QuestionType} from "../../shared/enums.ts";
 import {GoogleMaterialSymbol} from "../../components/GoogleMaterialSymbol.tsx";
 import {API_BASE_URL} from "../../shared/general.ts";
 import "./form_pages.css";
@@ -14,6 +13,7 @@ import {useGlobalDispatch} from "../../state/global/context.ts";
 import useForm from "../../state/global/hooks/useForm.ts";
 import formReducer from "../../state/form/formReducer.ts";
 import {FormContext, FormDispatchContext} from "../../state/form/context.ts";
+import {CreateQuestionButton} from "../../components/CreateQuestionButton.tsx";
 
 export const FormEditPage = () => {
     const nav = useNavigate();
@@ -30,9 +30,13 @@ export const FormEditPage = () => {
 
     const [formState, dispatchEditedForm] = useReducer(formReducer, originalForm ? {
         ...structuredClone<Form>(originalForm),
+        questions: new Map<UUID, Question>(originalForm.questions.map(q => [q.id, q])),
 
         createdQuestions: 0,
         currentlyFocussedQuestion: "",
+
+        editable: true,
+        respondable: false,
     } : undefined);
 
     const [isTryingToSave, setTryingToSave] = useState<boolean>(false);
@@ -49,13 +53,18 @@ export const FormEditPage = () => {
             payload: structuredClone(originalForm)
         });
 
+        dispatchEditedForm({
+            type: "EDIT_FORM_USAGE_PARAMETERS",
+            payload: {editable: true, respondable: false},
+        });
+
         if (titleEdit.current) {
             titleEdit.current.value = originalForm.title;
         }
         if (descriptionEdit.current) {
             descriptionEdit.current.value = originalForm.description.replaceAll("\\n", "\n");
         }
-    }, [formState, originalForm])
+    }, [formState, originalForm]);
 
     const editTitleInput = (obj: HTMLInputElement) => {
         if (obj.value.length >= 64 || obj.value.length == 0) {
@@ -72,8 +81,13 @@ export const FormEditPage = () => {
             console.log("Did not initialise saving anything as the current title is invalid!");
             return;
         }
+
         setTryingToSave(true);
-        const differences = getDifferencesBetweenForms(originalForm, formState);
+        const differences = getDifferencesBetweenForms(originalForm, {
+            ...formState,
+            questions: Array.from(formState.questions).map(e => e[1]),
+        });
+
         if (differences == undefined) {
             setTryingToSave(false);
             return;
@@ -97,12 +111,15 @@ export const FormEditPage = () => {
                 if (!resp) {
                     return;
                 }
-                const form = {
+                const form: Form = {
                     ...formState,
-                    questions: [
-                        ...formState.questions.filter(q => !q.id.startsWith("created-")),
-                        ...resp.data
-                    ]
+                    questions: resp.data == null ?
+                        Array.from(formState.questions).map(q => q[1]) :
+                        [
+                            ...Array.from(formState.questions).filter(q => !q[1].id.startsWith("created-")).map(e => e[1]),
+                            ...resp.data
+                        ]
+                    ,
                 }
                 dispatch({type: "EDIT_FORM", payload: { form: form } });
                 dispatchEditedForm({type: "LOAD_FORM", payload: form});
@@ -123,6 +140,7 @@ export const FormEditPage = () => {
         );
     }
 
+    const questions = Array.from(formState.questions).map(e => e[1]);
     return (
         <FormContext.Provider value={formState}>
             <FormDispatchContext value={dispatchEditedForm}>
@@ -148,37 +166,17 @@ export const FormEditPage = () => {
                         />
                     </div>
                     <div className="questions section">
-                        {formState.questions.length != 0 ?
-                            formState.questions.map((q, i) => <FormQuestion
-                                question={{...q}}
-                                editableSettings={{
-                                    questionEditedCallback: q => dispatchEditedForm({type: "EDIT_QUESTION", payload: q}),
-                                    currentlyFocussed: formState.currentlyFocussedQuestion,
-                                    notifyFocus: () => {
-                                        dispatchEditedForm({type: "EDIT_FOCUSSED_QUESTION", payload: q.id});
-                                    },
-                                }}
-                                respondableSettings={undefined}
-                                addQuestionCallback={qt => dispatchEditedForm({type: "ADD_QUESTION", payload: qt})}
-                                key={q.id}
-                                forceAddQuestionSection={i + 1 == formState.questions.length && formState.currentlyFocussedQuestion == ""}
-                            />)
-                            :
-                            <FormQuestion
-                                question={{
-                                    id: NIL_UUID,
-                                    formID: formState.id,
-                                    type: QuestionType.InternalNotice,
-                                    index: 0,
-                                    meta: {
-                                        question: "There are no questions!"
-                                    }
-                                }}
-                                respondableSettings={undefined}
-                                addQuestionCallback={qt => dispatchEditedForm({type: "ADD_QUESTION", payload: qt})}
-                                forceAddQuestionSection
-                                editableSettings={undefined}
-                            />
+                        {questions.length != 0 ?
+                            questions.map(q => <FormQuestion
+                                    questionID={q.id}
+                                    questionType={q.type}
+                                    key={q.id}
+                                />
+                            ) :
+                            <div className="notice">
+                                <h3>There are no questions. Create one!</h3>
+                                <CreateQuestionButton />
+                            </div>
                         }
                     </div>
                     <div className="control section">

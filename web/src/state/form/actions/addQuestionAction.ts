@@ -1,5 +1,6 @@
 import type {QuestionType} from "../../../shared/enums.ts";
 import type {FormState} from "../types.ts";
+import type {Question, UUID} from "../../../shared/types.ts";
 
 export default function (state: FormState, questionType: QuestionType): FormState {
     const question = {
@@ -12,12 +13,10 @@ export default function (state: FormState, questionType: QuestionType): FormStat
         }
     };
 
-    const questions = Array.from(state.questions);
+    const questions = Array.from(state.questions).map(e => e[1]);
     if (questions == null || questions.length == 0) {
         return {
-            ...state,
-            questions: questions,
-            createdQuestions: state.createdQuestions + 1,
+            ...state
         };
     }
 
@@ -28,7 +27,7 @@ export default function (state: FormState, questionType: QuestionType): FormStat
     questions.push(question);
     return {
         ...state,
-        questions: questions,
+        questions: new Map<UUID, Question>(questions.map(q => [q.id, q])),
         createdQuestions: state.createdQuestions + 1,
     };
 }
