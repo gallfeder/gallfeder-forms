@@ -1,17 +1,19 @@
 import {useNavigate, useParams} from "react-router-dom";
-import {useEffect, useRef, useState} from "react";
-import {type Form, type HTTPResponse, NIL_UUID, type Question, type UUID} from "../../shared/types.ts";
+import {useEffect, useReducer, useRef, useState} from "react";
+import {type Form, type HTTPResponse, NIL_UUID, type Question} from "../../shared/types.ts";
 import {FormQuestion} from "../../components/questions/FormQuestion.tsx";
 import {getDifferencesBetweenForms} from "../../shared/form_difference.ts";
 import {FittingTextArea} from "../../components/FittingTextArea.tsx";
 import {isLoggedIn} from "../../shared/checks.ts";
-import {QuestionTypes} from "../../shared/enums.ts";
+import {QuestionType} from "../../shared/enums.ts";
 import {GoogleMaterialSymbol} from "../../components/GoogleMaterialSymbol.tsx";
 import {API_BASE_URL} from "../../shared/general.ts";
 import "./form_pages.css";
 import {Button} from "../../components/Button.tsx";
-import {useGlobalDispatch} from "../../state/context/global.ts";
+import {useGlobalDispatch} from "../../state/global/context.ts";
 import useForm from "../../state/global/hooks/useForm.ts";
+import formReducer from "../../state/form/formReducer.ts";
+import {FormContext, FormDispatchContext} from "../../state/form/context.ts";
 
 export const FormEditPage = () => {
     const nav = useNavigate();
@@ -26,9 +28,13 @@ export const FormEditPage = () => {
     const originalForm = useForm(formID);
     const dispatch = useGlobalDispatch();
 
-    const [editedForm, setEditedForm] = useState<Form | undefined>(originalForm ? structuredClone(originalForm) : undefined);
-    const [currentlyFocussed, setFocussed] = useState<UUID>("");
-    const [createdQuestions, setCreatedQuestions] = useState<number>(0);
+    const [formState, dispatchEditedForm] = useReducer(formReducer, originalForm ? {
+        ...structuredClone<Form>(originalForm),
+
+        createdQuestions: 0,
+        currentlyFocussedQuestion: "",
+    } : undefined);
+
     const [isTryingToSave, setTryingToSave] = useState<boolean>(false);
 
     const titleEdit = useRef<HTMLInputElement>(null);
@@ -36,10 +42,12 @@ export const FormEditPage = () => {
 
 
     useEffect(() => {
-        if (!originalForm || editedForm) return;
+        if (!originalForm || formState) return;
 
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setEditedForm(structuredClone(originalForm));
+        dispatchEditedForm({
+            type: "LOAD_FORM",
+            payload: structuredClone(originalForm)
+        });
 
         if (titleEdit.current) {
             titleEdit.current.value = originalForm.title;
@@ -47,37 +55,7 @@ export const FormEditPage = () => {
         if (descriptionEdit.current) {
             descriptionEdit.current.value = originalForm.description.replaceAll("\\n", "\n");
         }
-    }, [editedForm, originalForm])
-
-
-    const notifyQuestionEdit =  (question: Question) => {
-        setEditedForm((prev) => {
-            if (!prev) return prev;
-
-            const questions = prev.questions;
-            const index = questions.findIndex(q => q.id == question.id);
-            if (index == -1) {
-                questions.push(question);
-                return prev;
-            }
-            questions[index] = question;
-            return { ...prev, questions: questions };
-        });
-
-    }
-    const editTitle = (updatedTitle: string) => {
-        setEditedForm(prev => {
-            if (!prev) return prev;
-            return { ...prev, title: updatedTitle };
-        });
-    }
-
-    const editDescription = (updatedDescription: string) => {
-        setEditedForm(prev => {
-            if (!prev) return prev;
-            return { ...prev, description: updatedDescription };
-        });
-    }
+    }, [formState, originalForm])
 
     const editTitleInput = (obj: HTMLInputElement) => {
         if (obj.value.length >= 64 || obj.value.length == 0) {
@@ -87,44 +65,15 @@ export const FormEditPage = () => {
         }
     }
 
-    const addQuestion = (qt: QuestionTypes) => {
-        if (!formID) return;
-        const q = {
-            formID: formID,
-            id: `created-${createdQuestions}`,
-            index: 0,
-            type: qt,
-            meta: {
-                question: ""
-            }
-        };
-        setEditedForm(prev => {
-            if (!prev) return prev;
-
-            const questions = prev.questions;
-            if (questions == null) {
-                return { ...prev, questions: [q] };
-            }
-
-            if (questions.findIndex(quest => quest.id == q.id) != -1) {
-                return prev;
-            }
-            questions.push(q);
-            return { ...prev, questions: questions };
-        });
-        setFocussed(q.id);
-        setCreatedQuestions(createdQuestions + 1);
-    }
-
     const save = () => {
-        if (!editedForm || !originalForm || !dispatch) return;
+        if (!formState || !originalForm || !dispatch) return;
 
-        if (editedForm.title.length >= 64 || editedForm.title.length == 0) {
+        if (formState.title.length >= 64 || formState.title.length == 0) {
             console.log("Did not initialise saving anything as the current title is invalid!");
             return;
         }
         setTryingToSave(true);
-        const differences = getDifferencesBetweenForms(originalForm, editedForm);
+        const differences = getDifferencesBetweenForms(originalForm, formState);
         if (differences == undefined) {
             setTryingToSave(false);
             return;
@@ -138,7 +87,7 @@ export const FormEditPage = () => {
             .then(r => {
                 if (r.status != 200) {
                     console.error("Failed to save: " + r.status);
-                    setEditedForm({ ...originalForm });
+                    dispatchEditedForm({type: "LOAD_FORM", payload: structuredClone(originalForm)});
                     return undefined;
                 }
                 return r.json();
@@ -149,99 +98,101 @@ export const FormEditPage = () => {
                     return;
                 }
                 const form = {
-                    ...editedForm,
+                    ...formState,
                     questions: [
-                        ...editedForm.questions.filter(q => !q.id.startsWith("created-")),
+                        ...formState.questions.filter(q => !q.id.startsWith("created-")),
                         ...resp.data
                     ]
                 }
                 dispatch({type: "EDIT_FORM", payload: { form: form } });
+                dispatchEditedForm({type: "LOAD_FORM", payload: form});
 
-                setEditedForm(form);
                 console.log("Saved successfully!");
             })
             .catch(reason => {
                 console.error("Failed to save: " + reason);
                 setTryingToSave(false);
-                setEditedForm({ ...originalForm });
+                dispatchEditedForm({type: "LOAD_FORM", payload: structuredClone(originalForm)});
                 return;
             });
     }
 
-    if (!editedForm) {
+    if (!formState) {
         return (
             <h1>Invalid form!</h1>
         );
     }
 
     return (
-        <div>
-            <div className="page form edit">
-                <div className="form-response-head section">
-                    <input
-                        type="text"
-                        className="usable edit-title"
-                        defaultValue={editedForm.title}
-                        ref={titleEdit}
-                        onFocus={() => setFocussed("")}
-                        onChange={e => editTitleInput(e.target)}
-                        onBlur={e => editTitle(e.target.value)}
-                        placeholder="Form title..."
-                    />
-                    <FittingTextArea
-                        className="description"
-                        ref={descriptionEdit}
-                        onFocus={() => setFocussed("")}
-                        initialValue={editedForm.description}
-                        placeholder="A description of this form..."
-                        onLeave={editDescription}
-                    />
-                </div>
-                <div className="questions section">
-                    {editedForm.questions.length != 0 ?
-                        editedForm.questions.map((q, i) => <FormQuestion
-                            question={{...q}}
-                            editableSettings={{
-                                questionEditedCallback: notifyQuestionEdit,
-                                currentlyFocussed: currentlyFocussed,
-                                notifyFocus: () => {
-                                    setFocussed(q.id);
-                                },
-                            }}
-                            respondableSettings={undefined}
-                            addQuestionCallback={addQuestion}
-                            key={q.id}
-                            forceAddQuestionSection={i + 1 == editedForm.questions.length && currentlyFocussed == ""}
-                        />)
-                        :
-                        <FormQuestion
-                            question={{
-                                id: NIL_UUID,
-                                formID: editedForm.id,
-                                type: QuestionTypes.InternalNotice,
-                                index: 0,
-                                meta: {
-                                    question: "There are no questions!"
-                                }
-                            }}
-                            respondableSettings={undefined}
-                            addQuestionCallback={addQuestion}
-                            forceAddQuestionSection
-                            editableSettings={undefined}
+        <FormContext.Provider value={formState}>
+            <FormDispatchContext value={dispatchEditedForm}>
+                <div className="page form edit">
+                    <div className="form-response-head section">
+                        <input
+                            type="text"
+                            className="usable edit-title"
+                            defaultValue={formState.title}
+                            ref={titleEdit}
+                            onFocus={() => dispatchEditedForm({type: "EDIT_FOCUSSED_QUESTION", payload: ""})}
+                            onChange={e => editTitleInput(e.target)}
+                            onBlur={e => dispatchEditedForm({type: "EDIT_TITLE", payload: e.target.value})}
+                            placeholder="Form title..."
                         />
-                    }
+                        <FittingTextArea
+                            className="description"
+                            ref={descriptionEdit}
+                            onFocus={() => dispatchEditedForm({type: "EDIT_FOCUSSED_QUESTION", payload: ""})}
+                            initialValue={formState.description}
+                            placeholder="A description of this form..."
+                            onLeave={descr => dispatchEditedForm({type: "EDIT_DESCRIPTION", payload: descr})}
+                        />
+                    </div>
+                    <div className="questions section">
+                        {formState.questions.length != 0 ?
+                            formState.questions.map((q, i) => <FormQuestion
+                                question={{...q}}
+                                editableSettings={{
+                                    questionEditedCallback: q => dispatchEditedForm({type: "EDIT_QUESTION", payload: q}),
+                                    currentlyFocussed: formState.currentlyFocussedQuestion,
+                                    notifyFocus: () => {
+                                        dispatchEditedForm({type: "EDIT_FOCUSSED_QUESTION", payload: q.id});
+                                    },
+                                }}
+                                respondableSettings={undefined}
+                                addQuestionCallback={qt => dispatchEditedForm({type: "ADD_QUESTION", payload: qt})}
+                                key={q.id}
+                                forceAddQuestionSection={i + 1 == formState.questions.length && formState.currentlyFocussedQuestion == ""}
+                            />)
+                            :
+                            <FormQuestion
+                                question={{
+                                    id: NIL_UUID,
+                                    formID: formState.id,
+                                    type: QuestionType.InternalNotice,
+                                    index: 0,
+                                    meta: {
+                                        question: "There are no questions!"
+                                    }
+                                }}
+                                respondableSettings={undefined}
+                                addQuestionCallback={qt => dispatchEditedForm({type: "ADD_QUESTION", payload: qt})}
+                                forceAddQuestionSection
+                                editableSettings={undefined}
+                            />
+                        }
+                    </div>
+                    <div className="control section">
+                        <Button
+                            styleType="primary"
+                            className="save"
+                            onClick={save}
+                            disabled={isTryingToSave}
+                            onFocus={() => dispatchEditedForm({type: "EDIT_FOCUSSED_QUESTION", payload: ""})}
+                        ><GoogleMaterialSymbol iconName={isTryingToSave ? "progress_activity" : "save"} /> Save changes
+                        </Button>
+                    </div>
                 </div>
-                <div className="control section">
-                    <Button
-                        styleType="primary"
-                        className="save"
-                        onClick={save}
-                        disabled={isTryingToSave}
-                        onFocus={() => setFocussed("")}
-                    ><GoogleMaterialSymbol iconName={isTryingToSave ? "progress_activity" : "save"} /> Save changes
-                    </Button>
-                </div>
-            </div>
-        </div>
+            </FormDispatchContext>
+        </FormContext.Provider>
     );
 }

@@ -1,6 +1,6 @@
 import {useEffect} from "react";
 import type {Form, HTTPResponse, UUID} from "../../../shared/types.ts";
-import {useGlobalDispatch, useGlobalState} from "../../context/global.ts";
+import {useGlobalDispatch, useGlobalState} from "../context.ts";
 import {API_BASE_URL} from "../../../shared/general.ts";
 import {convertToForm} from "../types.ts";
 

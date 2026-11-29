@@ -1,13 +1,13 @@
 import {ChoiceQuestionResponses} from "./ChoiceQuestionResponses.tsx";
-import {QuestionTypes} from "../../../shared/enums.ts";
+import {QuestionType} from "../../../shared/enums.ts";
 import type {FormQuestionResponsesProperties} from "../../../shared/properties.ts";
 import {TextInputQuestionResponses} from "./TextInputQuestionResponses.tsx";
 
 export const FormQuestionResponses = ({question}: FormQuestionResponsesProperties) => {
-    if (question.type == QuestionTypes.Choice) {
+    if (question.type == QuestionType.Choice) {
         return (<ChoiceQuestionResponses question={question} />);
     }
-    if (question.type == QuestionTypes.Input) {
+    if (question.type == QuestionType.Input) {
         return (<TextInputQuestionResponses question={question} />);
     }
 

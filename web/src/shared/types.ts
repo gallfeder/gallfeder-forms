@@ -1,17 +1,17 @@
-import {NumberChartTypes, QuestionTypes} from "./enums.ts";
+import {NumberChartTypes, QuestionType} from "./enums.ts";
 
 
 export type Question = {
     id: UUID
     formID: UUID
     index: number
-    type: QuestionTypes
+    type: QuestionType
     meta: QuestionMetadata
 }
 
 export type QuestionAnswer = {
     questionID: UUID
-    type: QuestionTypes
+    type: QuestionType
     meta: QuestionAnswerMetadata
 }
 export type QuestionAnswerMetadata = {
@@ -21,7 +21,7 @@ export type QuestionAnswerMetadata = {
 
 export type SendableQuestionAnswer = {
     questionID: UUID
-    type: QuestionTypes
+    type: QuestionType
     selectedChoices?: ChoiceQuestionOption[]
 }
 
@@ -88,7 +88,7 @@ export type QuestionResponses = {
     id: UUID
     formID: UUID
     index: number
-    type: QuestionTypes
+    type: QuestionType
     meta: QuestionResponseMetadata
 }
 
@@ -129,7 +129,7 @@ export type QuestionEditChanges = {
     id: UUID // if set, change edit the question, if not, create a new question
     deleteQuestion?:    boolean
     index?:             number
-    questionType?:      QuestionTypes
+    questionType?:      QuestionType
     overwriteMetadata?: boolean
     metadata?:          QuestionMetadata
 }
@@ -181,15 +181,15 @@ export const NUMBER_CHART_TYPES_SELECTOR_ENTRIES: ReadonlyArray<TypeSelectorEntr
     },
 ]
 
-export const QUESTION_TYPES_SELECTOR_ENTRIES: ReadonlyArray<TypeSelectorEntry<QuestionTypes>> = [
+export const QUESTION_TYPES_SELECTOR_ENTRIES: ReadonlyArray<TypeSelectorEntry<QuestionType>> = [
     {
         name: "Choice",
         icon: "radio_button_checked",
-        storedType: QuestionTypes.Choice
+        storedType: QuestionType.Choice
     },
     {
         name: "Text input",
         icon: "text_fields",
-        storedType: QuestionTypes.Input
+        storedType: QuestionType.Input
     },
 ]

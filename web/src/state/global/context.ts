@@ -1,5 +1,5 @@
 import {createContext, type Dispatch, useContext} from "react";
-import {defaultFormState, type GlobalState, type GlobalStateAction} from "../global/types.ts";
+import {defaultFormState, type GlobalState, type GlobalStateAction} from "./types.ts";
 
 export const GlobalContext = createContext<GlobalState>(defaultFormState);
 export const GlobalDispatchContext = createContext<Dispatch<GlobalStateAction> | undefined>(undefined);

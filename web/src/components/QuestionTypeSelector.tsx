@@ -1,4 +1,4 @@
-import type {QuestionTypes} from "../shared/enums.ts";
+import type {QuestionType} from "../shared/enums.ts";
 import type {TypeSelectorEntry} from "../shared/types.ts";
 import {GoogleMaterialSymbol} from "./GoogleMaterialSymbol.tsx";
 import "./QuestionTypeSelector.css";
@@ -6,8 +6,8 @@ import {Button} from "./Button.tsx";
 
 
 interface Properties {
-    entries: TypeSelectorEntry<QuestionTypes>[] | ReadonlyArray<TypeSelectorEntry<QuestionTypes>>
-    onClick?: (type: QuestionTypes) => void
+    entries: TypeSelectorEntry<QuestionType>[] | ReadonlyArray<TypeSelectorEntry<QuestionType>>
+    onClick?: (type: QuestionType) => void
 }
 
 export const QuestionTypeSelector = ({entries, onClick}: Properties) => {

@@ -3,7 +3,7 @@ import loadFormAction from "./actions/loadFormAction.ts";
 import editFormAction from "./actions/editFormAction.ts";
 import loadFormsOverviewAction from "./actions/loadFormsOverviewAction.ts";
 
-export const formReducer = (state: GlobalState, action: GlobalStateAction): GlobalState => {
+export default function (state: GlobalState, action: GlobalStateAction): GlobalState {
     switch (action.type) {
         case "LOAD_FORM":
             return loadFormAction(state, action.payload);

@@ -2,7 +2,7 @@ import {useParams} from "react-router-dom";
 import {useState} from "react";
 import {NIL_UUID, type Question, type QuestionAnswer} from "../../shared/types.ts";
 import {FormQuestion} from "../../components/questions/FormQuestion.tsx";
-import {QuestionTypes} from "../../shared/enums.ts";
+import {QuestionType} from "../../shared/enums.ts";
 import {API_BASE_URL} from "../../shared/general.ts";
 import "./form_pages.css";
 import {Button} from "../../components/Button.tsx";
@@ -116,7 +116,7 @@ export const FormResponsePage = () => {
                         question={{
                             id: NIL_UUID,
                             formID: form.id,
-                            type: QuestionTypes.InternalNotice,
+                            type: QuestionType.InternalNotice,
                             index: 0,
                             meta: {
                                 question: "There are no questions yet!"

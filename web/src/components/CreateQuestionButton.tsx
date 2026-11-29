@@ -2,12 +2,12 @@ import {GoogleMaterialSymbol} from "./GoogleMaterialSymbol.tsx";
 import {QUESTION_TYPES_SELECTOR_ENTRIES} from "../shared/types.ts";
 import {QuestionTypeSelector} from "./QuestionTypeSelector.tsx";
 import {useState} from "react";
-import {QuestionTypes} from "../shared/enums.ts";
+import {QuestionType} from "../shared/enums.ts";
 import "./CreateQuestionButton.css";
 import {Button} from "./Button.tsx";
 
 interface Properties {
-    addQuestionCallback: (t: QuestionTypes) => void;
+    addQuestionCallback: (t: QuestionType) => void;
 }
 
 export const CreateQuestionButton = ({addQuestionCallback}: Properties) => {
