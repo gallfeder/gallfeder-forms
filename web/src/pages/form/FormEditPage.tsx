@@ -10,8 +10,8 @@ import {GoogleMaterialSymbol} from "../../components/GoogleMaterialSymbol.tsx";
 import {API_BASE_URL} from "../../shared/general.ts";
 import "./form_pages.css";
 import {Button} from "../../components/Button.tsx";
-import {useForm} from "../../state/global/hooks.ts";
-import {useFormDispatch} from "../../state/context/global.ts";
+import {useGlobalDispatch} from "../../state/context/global.ts";
+import useForm from "../../state/global/hooks/useForm.ts";
 
 export const FormEditPage = () => {
     const nav = useNavigate();
@@ -24,7 +24,7 @@ export const FormEditPage = () => {
 
     const {formID} = useParams();
     const originalForm = useForm(formID);
-    const dispatch = useFormDispatch();
+    const dispatch = useGlobalDispatch();
 
     const [editedForm, setEditedForm] = useState<Form | undefined>(originalForm ? {
         ...originalForm

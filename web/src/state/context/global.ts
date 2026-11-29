@@ -4,9 +4,9 @@ import {defaultFormState, type GlobalState, type GlobalStateAction} from "../glo
 export const GlobalContext = createContext<GlobalState>(defaultFormState);
 export const GlobalDispatchContext = createContext<Dispatch<GlobalStateAction> | undefined>(undefined);
 
-export const useFormState = (): GlobalState => {
+export const useGlobalState = (): GlobalState => {
     return useContext(GlobalContext);
 }
-export const useFormDispatch = (): Dispatch<GlobalStateAction> | undefined => {
+export const useGlobalDispatch = (): Dispatch<GlobalStateAction> | undefined => {
     return useContext(GlobalDispatchContext);
 }

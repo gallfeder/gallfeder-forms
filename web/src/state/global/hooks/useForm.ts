@@ -1,14 +1,15 @@
-import {type Form, type HTTPResponse, type UUID} from "../../shared/types.ts";
-import {API_BASE_URL} from "../../shared/general.ts";
-import {useFormDispatch, useFormState} from "../context/global.ts";
 import {useEffect} from "react";
-import {convertToForm} from "./types.ts";
+import type {Form, HTTPResponse, UUID} from "../../../shared/types.ts";
+import {useGlobalDispatch, useGlobalState} from "../../context/global.ts";
+import {API_BASE_URL} from "../../../shared/general.ts";
+import {convertToForm} from "../types.ts";
+
 
 const loadingFormsLimiter = new Map<UUID, boolean>();
 
-export const useForm = (formID: UUID | undefined): Form | undefined => {
-    const state = useFormState();
-    const dispatch = useFormDispatch();
+export default function (formID: UUID | undefined): Form | undefined {
+    const state = useGlobalState();
+    const dispatch = useGlobalDispatch();
 
     useEffect(() => {
         if (!formID || state.forms.has(formID) || loadingFormsLimiter.get(formID)) {

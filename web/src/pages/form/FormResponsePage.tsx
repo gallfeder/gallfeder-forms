@@ -6,7 +6,7 @@ import {QuestionTypes} from "../../shared/enums.ts";
 import {API_BASE_URL} from "../../shared/general.ts";
 import "./form_pages.css";
 import {Button} from "../../components/Button.tsx";
-import {useForm} from "../../state/global/hooks.ts";
+import useForm from "../../state/global/hooks/useForm.ts";
 
 // @ts-expect-error enum
 enum ResponseStatus {

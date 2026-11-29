@@ -1,7 +1,8 @@
-import type {Form, Question, UUID} from "../../shared/types.ts";
+import type {Form, FormOverview, Question, UUID} from "../../shared/types.ts";
 
 export interface GlobalState {
     forms: Map<UUID, FormStateEntry>;
+    editableFormsOverview?: Map<UUID, FormOverview>
 }
 
 export interface FormStateEntry {
@@ -24,7 +25,8 @@ export const convertToForm = (f: FormStateEntry | undefined): Form | undefined =
 }
 
 export const defaultFormState: GlobalState = {
-    forms: new Map<UUID, FormStateEntry>()
+    forms: new Map<UUID, FormStateEntry>(),
+    editableFormsOverview: undefined,
 }
 
 export interface GlobalStateLoadFormActionPayload {
@@ -33,8 +35,11 @@ export interface GlobalStateLoadFormActionPayload {
 export interface GlobalStateEditFormActionPayload {
     form: Form;
 }
-
+export interface GlobalStateLoadEditableFormsOverviewActionPayload {
+    formsOverview: FormOverview[];
+}
 
 export type GlobalStateAction =
     { type: "LOAD_FORM", payload: GlobalStateLoadFormActionPayload } |
-    { type: "EDIT_FORM", payload: GlobalStateEditFormActionPayload };
+    { type: "EDIT_FORM", payload: GlobalStateEditFormActionPayload } |
+    { type: "LOAD_EDITABLE_FORMS_OVERVIEW", payload: GlobalStateLoadEditableFormsOverviewActionPayload };

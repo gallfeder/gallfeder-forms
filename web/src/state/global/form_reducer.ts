@@ -1,6 +1,7 @@
 import type {GlobalState, GlobalStateAction} from "./types.ts";
-import {loadFormAction} from "./actions/load_form_action.ts";
-import {editFormAction} from "./actions/edit_form_action.ts";
+import loadFormAction from "./actions/loadFormAction.ts";
+import editFormAction from "./actions/editFormAction.ts";
+import loadFormsOverviewAction from "./actions/loadFormsOverviewAction.ts";
 
 export const formReducer = (state: GlobalState, action: GlobalStateAction): GlobalState => {
     switch (action.type) {
@@ -8,5 +9,7 @@ export const formReducer = (state: GlobalState, action: GlobalStateAction): Glob
             return loadFormAction(state, action.payload);
         case "EDIT_FORM":
             return editFormAction(state, action.payload);
+        case "LOAD_EDITABLE_FORMS_OVERVIEW":
+            return loadFormsOverviewAction(state, action.payload);
     }
 }

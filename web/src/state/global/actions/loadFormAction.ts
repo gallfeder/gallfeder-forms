@@ -1,8 +1,8 @@
 import type {GlobalState, FormStateEntry, GlobalStateLoadFormActionPayload} from "../types.ts";
 import type {Question, UUID} from "../../../shared/types.ts";
 
-export const editFormAction = (state: GlobalState, {form}: GlobalStateLoadFormActionPayload): GlobalState => {
-    const editedForm: FormStateEntry = {
+export default function (state: GlobalState, {form}: GlobalStateLoadFormActionPayload): GlobalState {
+    const loadedForm: FormStateEntry = {
         id: form.id,
         title: form.title,
         description: form.description,
@@ -10,7 +10,7 @@ export const editFormAction = (state: GlobalState, {form}: GlobalStateLoadFormAc
     };
 
     const forms = new Map<UUID, FormStateEntry>(state.forms);
-    forms.set(editedForm.id, editedForm);
+    forms.set(loadedForm.id, loadedForm);
 
     return {
         ...state,

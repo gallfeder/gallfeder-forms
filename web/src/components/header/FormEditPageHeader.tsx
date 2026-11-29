@@ -1,8 +1,8 @@
 import { Button } from "../Button.tsx";
 import {GoogleMaterialSymbol} from "../GoogleMaterialSymbol.tsx";
 import "./FormEditPageHeader.css";
-import {useForm} from "../../state/global/hooks.ts";
 import {useParams} from "react-router-dom";
+import useForm from "../../state/global/hooks/useForm.ts";
 
 interface Properties {
     signalEditTitle: () => void
