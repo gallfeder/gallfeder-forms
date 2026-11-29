@@ -1,7 +1,7 @@
-import {FormContext, FormDispatchContext} from "./context/form.ts";
+import {GlobalContext, GlobalDispatchContext} from "./context/global.ts";
 import {type ReactNode, useReducer} from "react";
-import {formReducer} from "./form/form_reducer.ts";
-import {defaultFormState} from "./form/types.ts";
+import {formReducer} from "./global/form_reducer.ts";
+import {defaultFormState} from "./global/types.ts";
 
 interface Properties {
     children: ReactNode;
@@ -12,10 +12,10 @@ export const FormStateProvider = ({children}: Properties) => {
     const [state, dispatch] = useReducer(formReducer, defaultFormState)
 
     return (
-        <FormContext.Provider value={state}>
-            <FormDispatchContext value={dispatch}>
+        <GlobalContext.Provider value={state}>
+            <GlobalDispatchContext value={dispatch}>
                 {children}
-            </FormDispatchContext>
-        </FormContext.Provider>
+            </GlobalDispatchContext>
+        </GlobalContext.Provider>
     )
 }

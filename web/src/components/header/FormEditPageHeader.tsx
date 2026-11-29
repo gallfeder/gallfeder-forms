@@ -1,7 +1,7 @@
 import { Button } from "../Button.tsx";
 import {GoogleMaterialSymbol} from "../GoogleMaterialSymbol.tsx";
 import "./FormEditPageHeader.css";
-import {useForm} from "../../state/form/hooks.ts";
+import {useForm} from "../../state/global/hooks.ts";
 import {useParams} from "react-router-dom";
 
 interface Properties {

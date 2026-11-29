@@ -10,8 +10,8 @@ import {GoogleMaterialSymbol} from "../../components/GoogleMaterialSymbol.tsx";
 import {API_BASE_URL} from "../../shared/general.ts";
 import "./form_pages.css";
 import {Button} from "../../components/Button.tsx";
-import {useForm} from "../../state/form/hooks.ts";
-import {useFormDispatch} from "../../state/context/form.ts";
+import {useForm} from "../../state/global/hooks.ts";
+import {useFormDispatch} from "../../state/context/global.ts";
 
 export const FormEditPage = () => {
     const nav = useNavigate();
@@ -49,7 +49,7 @@ export const FormEditPage = () => {
         if (descriptionEdit.current) {
             descriptionEdit.current.value = originalForm.description.replaceAll("\\n", "\n");
         }
-    }, [originalForm])
+    }, [editedForm, originalForm])
 
 
     const notifyQuestionEdit =  (question: Question) => {
@@ -139,7 +139,7 @@ export const FormEditPage = () => {
         }).then(r => {
             setTryingToSave(false);
             if (r.status == 200) {
-                dispatch({type: "LOAD_FORM", payload: { form: {...editedForm} } });
+                dispatch({type: "EDIT_FORM", payload: { form: {...editedForm} } });
                 console.log("Saved successfully!");
                 return;
             }
