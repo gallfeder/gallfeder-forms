@@ -37,5 +37,24 @@ export default function (formID: UUID | undefined): Form | undefined {
             });
     }, [dispatch, formID, state.forms]);
 
-    return formID ? convertToForm(state.forms.get(formID)) : undefined;
+    if (!formID) {
+        return undefined;
+    }
+
+    const form = convertToForm(state.forms.get(formID));
+    if (form) {
+        return form;
+    }
+
+    const formResponses = state.formResponses.get(formID);
+    if (!formResponses) {
+        return undefined;
+    }
+
+    return {
+        id: formID,
+        title: formResponses.title,
+        description: formResponses.description,
+        questions: []
+    };
 }
