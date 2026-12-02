@@ -40,7 +40,6 @@ export const ChartTypeSelector = <T,>({entries, defaultSelected, onChange, ident
             onChange(entry.storedType);
         }
         if (identifier) {
-            console.log(identifier)
             localStorage.setItem(identifier, entry.storedType as string);
         }
     }

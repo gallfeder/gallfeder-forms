@@ -1,5 +1,5 @@
 import {useEffect} from "react";
-import type {FormResponses, HTTPResponse, UUID} from "../../../shared/types.ts";
+import type {FormResponses, HTTPResponse, QuestionResponses, UUID} from "../../../shared/types.ts";
 import {useGlobalDispatch, useGlobalState} from "../context.ts";
 import {API_BASE_URL} from "../../../shared/general.ts";
 import {convertToFormResponses} from "../types.ts";
@@ -37,7 +37,12 @@ export default function (formID: UUID | undefined): FormResponses | undefined {
                     payload: { formResponses: resp.data }
                 });
                 loadingFormsLimiter.set(formID, false);
-            });
+            })
+            .catch(err => {
+                console.log(`Encountered error while attempting to fetch form responses: ${err}`);
+                loadingFormsLimiter.set(formID, false);
+
+            })
     }, [dispatch, formID, state.formResponses]);
 
     if (!formID) {
@@ -57,7 +62,28 @@ export default function (formID: UUID | undefined): FormResponses | undefined {
         id: formID,
         title: form.title,
         description: form.description,
-        questionResponses: [],
-        totalResponses: 0
+        totalResponses: 0,
+        questionResponses: Array.from(form.questions).map((e): QuestionResponses => {
+            const q = e[1];
+
+            return {
+                ...q,
+                meta: {
+                    question: q.meta.question,
+                    maximumChoices: q.meta.maximumChoices ?? 0,
+                    choiceOptionsResponse: q.meta.choiceOptions?.map(co => {
+                        return {text: co.text, timesChosen: 0}
+                    }) ?? [],
+
+                    submittedTextsAnalysis: {
+                        samples: 0,
+                        totalWords: 0,
+                        wordOccurrences: []
+                    },
+                    responses: 0,
+                    chosenOptions: 0
+                },
+            }
+        })
     };
 }

@@ -1,5 +1,5 @@
 import {useEffect} from "react";
-import type {Form, HTTPResponse, UUID} from "../../../shared/types.ts";
+import type {Form, HTTPResponse, Question, UUID} from "../../../shared/types.ts";
 import {useGlobalDispatch, useGlobalState} from "../context.ts";
 import {API_BASE_URL} from "../../../shared/general.ts";
 import {convertToForm} from "../types.ts";
@@ -55,6 +55,19 @@ export default function (formID: UUID | undefined): Form | undefined {
         id: formID,
         title: formResponses.title,
         description: formResponses.description,
-        questions: []
+        questions: Array.from(formResponses.questionResponses).map((e): Question => {
+            const qr = e[1];
+
+            return {
+                ...qr,
+                meta: {
+                    question: qr.meta.question,
+                    choiceOptions: qr.meta.choiceOptionsResponse.map(opt => {
+                        return {text: opt.text};
+                    }),
+                    maximumChoices: qr.meta.maximumChoices
+                },
+            }
+        })
     };
 }
