@@ -1,19 +1,27 @@
 import {ChoiceQuestionResponses} from "./ChoiceQuestionResponses.tsx";
 import {QuestionType} from "../../../shared/enums.ts";
-import type {FormQuestionResponsesProperties} from "../../../shared/properties.ts";
 import {TextInputQuestionResponses} from "./TextInputQuestionResponses.tsx";
+import type {UUID} from "../../../shared/types.ts";
 
-export const FormQuestionResponses = ({question}: FormQuestionResponsesProperties) => {
-    if (question.type == QuestionType.Choice) {
-        return (<ChoiceQuestionResponses question={question} />);
-    }
-    if (question.type == QuestionType.Input) {
-        return (<TextInputQuestionResponses question={question} />);
-    }
+interface Properties {
+    questionID: UUID;
+    questionType: QuestionType;
+}
 
-    console.error("Failed to deduce question type of parsed question for a FormQuestionResponses component!");
-    return (<div className="question">
-        <h2>{question.meta.question}</h2>
-        <div>This question could not be interpreted (Type {question.type})!</div>
-    </div>);
+export const FormQuestionResponses = ({questionID, questionType}: Properties) => {
+    switch (questionType) {
+        case QuestionType.Choice:
+            return (<ChoiceQuestionResponses questionID={questionID} />);
+        case QuestionType.Input:
+            return (<TextInputQuestionResponses questionID={questionID} />);
+
+        default:
+            console.error("Failed to deduce question type of parsed question for a FormQuestionResponses component!");
+            return (
+                <div className="question">
+                    <h2>Invalid question type!</h2>
+                    <div>This question could not be interpreted (Type {questionType})!</div>
+                </div>
+            );
+    }
 }

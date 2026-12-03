@@ -1,12 +1,26 @@
-import type {FormQuestionResponsesProperties, NumberChartAssignment} from "../../../shared/properties.ts";
+import type {NumberChartAssignment} from "../../../shared/properties.ts";
 import {NumberCharts} from "../../charts/NumberCharts.tsx";
 import {NumberChartTypes} from "../../../shared/enums.ts";
 import {useState} from "react";
 import {NUMBER_CHART_TYPES_SELECTOR_ENTRIES} from "../../../shared/types.ts";
 import {ChartTypeSelector} from "../../charts/ChartTypeSelector.tsx";
+import type {FormQuestionProperties} from "../../../shared/properties.ts";
+import {useFormResponsesState} from "../../../state/form_responses/context.ts";
 
-export const TextInputQuestionResponses = ({question}: FormQuestionResponsesProperties) => {
+export const TextInputQuestionResponses = ({questionID}: FormQuestionProperties) => {
     const [chartType, setChartType] = useState<NumberChartTypes>(NumberChartTypes.BarChart);
+
+    const form = useFormResponsesState();
+    const question = form?.questionResponses.get(questionID);
+
+    if (!question) {
+        return (
+            <div className="question choice responses">
+                <h2>Loading question...</h2>
+                <p className="loading">Please stand by while the responses to this question are loaded...</p>
+            </div>
+        )
+    }
 
     const assignments: NumberChartAssignment[] = [];
     let wordCount = 0;

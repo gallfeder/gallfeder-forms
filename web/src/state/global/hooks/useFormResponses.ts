@@ -49,7 +49,7 @@ export default function (formID: UUID | undefined): FormResponses | undefined {
         return undefined;
     }
 
-    const responses = convertToFormResponses(state.formResponses.get(formID))
+    const responses = convertToFormResponses(state.formResponses.get(formID));
     if (responses) {
         return responses;
     }
