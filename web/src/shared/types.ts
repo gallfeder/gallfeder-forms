@@ -1,17 +1,17 @@
-import {NumberChartTypes, QuestionTypes} from "./enums.ts";
+import {NumberChartTypes, QuestionType} from "./enums.ts";
 
 
 export type Question = {
     id: UUID
     formID: UUID
     index: number
-    type: QuestionTypes
+    type: QuestionType
     meta: QuestionMetadata
 }
 
 export type QuestionAnswer = {
     questionID: UUID
-    type: QuestionTypes
+    type: QuestionType
     meta: QuestionAnswerMetadata
 }
 export type QuestionAnswerMetadata = {
@@ -21,7 +21,7 @@ export type QuestionAnswerMetadata = {
 
 export type SendableQuestionAnswer = {
     questionID: UUID
-    type: QuestionTypes
+    type: QuestionType
     selectedChoices?: ChoiceQuestionOption[]
 }
 
@@ -36,8 +36,8 @@ export type ChoiceQuestionOption = {
 }
 
 export type ChoiceQuestionOptionResponses = {
-    "text": string
-    "timesChosen": number
+    text: string
+    timesChosen: number
 }
 
 export type UUID = string;
@@ -45,26 +45,26 @@ export type UUID = string;
 export const NIL_UUID: UUID = "00000000-0000-0000-0000-000000000000"
 
 export type Form = {
-    "id": UUID
-    "title": string
-    "description": string
-    "questions": Question[]
+    id: UUID
+    title: string
+    description: string
+    questions: Question[]
 }
 
 export type FormOverview = {
-    "id": UUID
-    "title": string
-    "description": string
-    "questions": number
-    "responses": number
+    id: UUID
+    title: string
+    description: string
+    questions: number
+    responses: number
 }
 
 export type FormResponses = {
-    "id": UUID
-    "title": string
-    "description": string
-    "totalResponses": number
-    "questionResponses": QuestionResponses[]
+    id: UUID
+    title: string
+    description: string
+    totalResponses: number
+    questionResponses: QuestionResponses[]
 }
 
 export const makeFormFromResponses = (resp: FormResponses): Form => {
@@ -85,53 +85,53 @@ export const makeFormFromResponses = (resp: FormResponses): Form => {
 }
 
 export type QuestionResponses = {
-    "id": UUID
-    "formID": UUID
-    "index": number
-    "type": QuestionTypes
-    "meta": QuestionResponseMetadata
+    id: UUID
+    formID: UUID
+    index: number
+    type: QuestionType
+    meta: QuestionResponseMetadata
 }
 
 export type QuestionResponseMetadata = {
-    "question": string
-    "choiceOptionsResponse": ChoiceQuestionOptionResponses[]
-    "maximumChoices": number
-    "submittedTextsAnalysis": TextAnalysis
-    "responses": number
-    "chosenOptions": number
+    question: string
+    choiceOptionsResponse: ChoiceQuestionOptionResponses[]
+    maximumChoices: number
+    submittedTextsAnalysis: TextAnalysis
+    responses: number
+    chosenOptions: number
 }
 
 export type TextAnalysis = {
-    "samples": number
-    "totalWords": number
-    "wordOccurrences": WordOccurrence[]
+    samples: number
+    totalWords: number
+    wordOccurrences: WordOccurrence[]
 }
 
 export type WordOccurrence = {
-    "word": string
-    "occurrence": number
+    word: string
+    occurrence: number
 }
 
 export type HTTPResponse<T> = {
-    "code": number
-    "data": T
+    code: number
+    data: T
 }
 
 export type FormEditChanges = {
-    "title": string
-    "description": string
-    "removeDescription": boolean
+    title: string
+    description: string
+    removeDescription: boolean
 
-    "questionChanges": QuestionEditChanges[]
+    questionChanges: QuestionEditChanges[]
 }
 
 export type QuestionEditChanges = {
-    "id": UUID // if set, change edit the question, if not, create a new question
-    "deleteQuestion"?:    boolean
-    "index"?:             number
-    "questionType"?:      QuestionTypes
-    "overwriteMetadata"?: boolean
-    "metadata"?:          QuestionMetadata
+    id: UUID // if set, change edit the question, if not, create a new question
+    deleteQuestion?:    boolean
+    index?:             number
+    questionType?:      QuestionType
+    overwriteMetadata?: boolean
+    metadata?:          QuestionMetadata
 }
 
 export type AllowedGoogleMaterialSymbol = "add"
@@ -181,15 +181,15 @@ export const NUMBER_CHART_TYPES_SELECTOR_ENTRIES: ReadonlyArray<TypeSelectorEntr
     },
 ]
 
-export const QUESTION_TYPES_SELECTOR_ENTRIES: ReadonlyArray<TypeSelectorEntry<QuestionTypes>> = [
+export const QUESTION_TYPES_SELECTOR_ENTRIES: ReadonlyArray<TypeSelectorEntry<QuestionType>> = [
     {
         name: "Choice",
         icon: "radio_button_checked",
-        storedType: QuestionTypes.Choice
+        storedType: QuestionType.Choice
     },
     {
         name: "Text input",
         icon: "text_fields",
-        storedType: QuestionTypes.Input
+        storedType: QuestionType.Input
     },
 ]

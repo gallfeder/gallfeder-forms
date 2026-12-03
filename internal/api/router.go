@@ -15,7 +15,8 @@ func Handler(r *chi.Mux) {
 	r.Use(chimiddle.StripSlashes)
 	r.Use(middleware.ExtractToken)
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins: []string{"https://*", "http:*"},
+		AllowedOrigins:   []string{"https://*", "http:*"},
+		AllowCredentials: true,
 	}))
 
 	r.Post("/api/sessions", users.SessionOpenLoginHandler)

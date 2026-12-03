@@ -1,45 +1,39 @@
-import {QuestionTypes} from "../../shared/enums.ts";
+import {QuestionType} from "../../shared/enums.ts";
 import {ChoiceQuestion} from "./ChoiceQuestion.tsx";
-import type {FormQuestionProperties} from "../../shared/properties.ts";
 import {TextInputQuestion} from "./TextInputQuestion.tsx";
-import {InternalNoticeMockQuestion} from "./InternalNoticeMockQuestion.tsx";
 import type {ReactElement} from "react";
 import "./FormQuestion.css";
 import {CreateQuestionButton} from "../CreateQuestionButton.tsx";
+import {useFormState} from "../../state/form/context.ts";
+import type {UUID} from "../../shared/types.ts";
 
-interface Properties extends FormQuestionProperties{
-    addQuestionCallback?: (t: QuestionTypes) => void;
-    forceAddQuestionSection?: boolean
+interface Properties {
+    questionID: UUID;
+    questionType: QuestionType;
 }
 
-export const FormQuestion = ({question, respondableSettings, editableSettings, addQuestionCallback, forceAddQuestionSection = false}: Properties) => {
+export const FormQuestion = ({questionID, questionType}: Properties) => {
+    const form = useFormState();
+
     let qElem: ReactElement = <h3>Invalid question type</h3>;
-    if (question.type == QuestionTypes.Choice) {
-        qElem = <ChoiceQuestion
-            question={question}
-            respondableSettings={respondableSettings}
-            editableSettings={editableSettings}
-        />;
-    }
-    if (question.type == QuestionTypes.Input) {
-        qElem = <TextInputQuestion
-            question={question}
-            respondableSettings={respondableSettings}
-            editableSettings={editableSettings}
-        />;
-    }
-    if (question.type == QuestionTypes.InternalNotice) {
-        qElem = <InternalNoticeMockQuestion
-            question={question}
-            respondableSettings={respondableSettings}
-            editableSettings={editableSettings}
-        />;
+
+    switch (questionType) {
+        case QuestionType.Choice:
+            qElem = <ChoiceQuestion
+                questionID={questionID}
+            />;
+            break;
+        case QuestionType.Input:
+            qElem = <TextInputQuestion
+                questionID={questionID}
+            />;
+            break;
     }
 
-    const isFocussed = editableSettings?.currentlyFocussed == question.id;
+    const isFocussed = form?.currentlyFocussedQuestion == questionID;
 
     return (<>
         {qElem}
-        {(isFocussed || forceAddQuestionSection) && addQuestionCallback ? <CreateQuestionButton addQuestionCallback={addQuestionCallback} /> : <></>}
+        {isFocussed ? <CreateQuestionButton /> : <></>}
     </>)
 }

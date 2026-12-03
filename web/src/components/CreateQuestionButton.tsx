@@ -2,16 +2,15 @@ import {GoogleMaterialSymbol} from "./GoogleMaterialSymbol.tsx";
 import {QUESTION_TYPES_SELECTOR_ENTRIES} from "../shared/types.ts";
 import {QuestionTypeSelector} from "./QuestionTypeSelector.tsx";
 import {useState} from "react";
-import {QuestionTypes} from "../shared/enums.ts";
 import "./CreateQuestionButton.css";
 import {Button} from "./Button.tsx";
+import {useFormDispatch} from "../state/form/context.ts";
 
-interface Properties {
-    addQuestionCallback: (t: QuestionTypes) => void;
-}
 
-export const CreateQuestionButton = ({addQuestionCallback}: Properties) => {
+export const CreateQuestionButton = () => {
     const [expanded, setExpanded] = useState<boolean>(false);
+
+    const dispatch = useFormDispatch();
 
     return (
         <div className="add-question">
@@ -25,7 +24,13 @@ export const CreateQuestionButton = ({addQuestionCallback}: Properties) => {
             </div>
 
             {expanded ?
-                <QuestionTypeSelector entries={QUESTION_TYPES_SELECTOR_ENTRIES} onClick={addQuestionCallback} /> :
+                (dispatch ?
+                    <QuestionTypeSelector
+                        entries={QUESTION_TYPES_SELECTOR_ENTRIES}
+                        onClick={qt => dispatch({type: "ADD_QUESTION", payload: qt})}
+                    /> :
+                    <p>This element was not correctly placed within a form!</p>
+                ) :
                 <></>
             }
         </div>

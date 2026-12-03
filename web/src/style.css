@@ -67,22 +67,27 @@
 
     --shadow-color: rgba(0,0,0,.2);
 
-    --shadow-section: 4px 6px 6px 0 var(--shadow-color);
-    --shadow-element: 2px 4px 4px 0 var(--shadow-color);
-    --shadow-element-muted: 1px 2px 2px 0 var(--shadow-color);
-    --shadow-element-highlight: 2px 8px 10px 0 var(--shadow-color);
+    --shadow-values-nomal: 2px 2px 2px 0;
+    --shadow-values-muted: 1px 1px 1px 0;
+    --shadow-values-highlight: 2px 4px 12px 0;
 
-    --shadow-primary: 2px 4px 4px 0 var(--primary);
-    --shadow-primary-muted: 1px 2px 2px 0 var(--primary);
-    --shadow-primary-highlight: 2px 8px 10px 0 var(--primary);
+    --shadow-section:               1px 4px 4px 0                   var(--shadow-color);
 
-    --shadow-secondary: 2px 4px 4px 0 var(--secondary);
-    --shadow-secondary-muted: 1px 2px 2px 0 var(--secondary);
-    --shadow-secondary-highlight: 2px 8px 10px 0 var(--secondary);
+    --shadow-element:               var(--shadow-values-nomal)      var(--shadow-color);
+    --shadow-element-muted:         var(--shadow-values-muted)      var(--shadow-color);
+    --shadow-element-highlight:     var(--shadow-values-highlight)  var(--shadow-color);
 
-    --shadow-accent: 2px 4px 4px 0 var(--accent);
-    --shadow-accent-muted: 1px 2px 2px 0 var(--accent);
-    --shadow-accent-highlight: 2px 8px 10px 0 var(--accent);
+    --shadow-primary:               var(--shadow-values-nomal)      var(--primary);
+    --shadow-primary-muted:         var(--shadow-values-muted)      var(--primary);
+    --shadow-primary-highlight:     var(--shadow-values-highlight)  var(--primary);
+
+    --shadow-secondary:             var(--shadow-values-nomal)      var(--secondary);
+    --shadow-secondary-muted:       var(--shadow-values-muted)      var(--secondary);
+    --shadow-secondary-highlight:   var(--shadow-values-highlight)  var(--secondary);
+
+    --shadow-accent:                var(--shadow-values-nomal)      var(--accent);
+    --shadow-accent-muted:          var(--shadow-values-muted)      var(--accent);
+    --shadow-accent-highlight:      var(--shadow-values-highlight)  var(--accent);
 }
 @media (prefers-color-scheme: dark) {
     :root {

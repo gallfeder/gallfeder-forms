@@ -23,11 +23,12 @@ export const ChartTypeSelector = <T,>({entries, defaultSelected, onChange, ident
         if (!latestSelected) {
             return;
         }
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setSelected(Number(latestSelected) as T);
         if (onChange) {
             onChange(Number(latestSelected) as T);
         }
-    }, [identifier])
+    }, [identifier, onChange])
 
     if (entries.length == 0) {
         return (<div className="chart-type-selector">No entries parsed!</div>);
@@ -39,7 +40,6 @@ export const ChartTypeSelector = <T,>({entries, defaultSelected, onChange, ident
             onChange(entry.storedType);
         }
         if (identifier) {
-            console.log(identifier)
             localStorage.setItem(identifier, entry.storedType as string);
         }
     }
