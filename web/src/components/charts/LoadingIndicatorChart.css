@@ -1,0 +1,15 @@
+
+div.chart.loading-indicator {
+    height: 30rem;
+    display: flex;
+    flex-direction: column;
+
+    div:has(.icon) {
+        margin: auto;
+        width: fit-content;
+    }
+    .icon {
+        font-size: 6rem;
+        color: var(--text-muted);
+    }
+}

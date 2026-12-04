@@ -67,11 +67,11 @@
 
     --shadow-color: rgba(0,0,0,.2);
 
-    --shadow-values-nomal: 2px 2px 2px 0;
-    --shadow-values-muted: 1px 1px 1px 0;
-    --shadow-values-highlight: 2px 4px 12px 0;
+    --shadow-values-nomal: 0px 2px 2px 0;
+    --shadow-values-muted: 0px 1px 1px 0;
+    --shadow-values-highlight: 0px 4px 12px 0;
 
-    --shadow-section:               1px 4px 4px 0                   var(--shadow-color);
+    --shadow-section:               0px 4px 4px 0                   var(--shadow-color);
 
     --shadow-element:               var(--shadow-values-nomal)      var(--shadow-color);
     --shadow-element-muted:         var(--shadow-values-muted)      var(--shadow-color);

@@ -6,6 +6,7 @@ import {NUMBER_CHART_TYPES_SELECTOR_ENTRIES} from "../../../shared/types.ts";
 import {ChartTypeSelector} from "../../charts/ChartTypeSelector.tsx";
 import type {FormQuestionProperties} from "../../../shared/properties.ts";
 import {useFormResponsesState} from "../../../state/form_responses/context.ts";
+import {LoadingIndicatorChart} from "../../charts/LoadingIndicatorChart.tsx";
 
 export const TextInputQuestionResponses = ({questionID}: FormQuestionProperties) => {
     const [chartType, setChartType] = useState<NumberChartTypes>(NumberChartTypes.BarChart);
@@ -17,7 +18,7 @@ export const TextInputQuestionResponses = ({questionID}: FormQuestionProperties)
         return (
             <div className="question choice responses">
                 <h2>Loading question...</h2>
-                <p className="loading">Please stand by while the responses to this question are loaded...</p>
+                <LoadingIndicatorChart />
             </div>
         )
     }
